@@ -175,3 +175,11 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
 window.addEventListener('load', () => {
   document.body.classList.add('loaded');
 });
+
+// Stagger items inside each section once it is revealed
+document.querySelectorAll('.reveal').forEach(sec => {
+  sec.querySelectorAll('.about-simple p, .exp-tab, .pj-row, .px-subtitle').forEach((el, i) => {
+    el.classList.add('stagger');
+    el.style.setProperty('--i', i);
+  });
+});
