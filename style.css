@@ -1026,3 +1026,5 @@ a.cert-item:hover { transform: translate(-3px,-3px); box-shadow: 6px 6px 0 var(-
 .hats li { position: relative; padding-left: 1.25rem; }
 .hats li::before { content: ''; position: absolute; left: 0; top: .6em; width: 7px; height: 7px; background: var(--color-primary); box-shadow: 2px 2px 0 #F2C94C; }
 .hats b { color: var(--color-primary); }
+
+.exp-chip { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--color-primary); border-radius: 999px; font-size: .75rem; white-space: nowrap; }
