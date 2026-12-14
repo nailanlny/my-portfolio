@@ -955,7 +955,7 @@ a.cert-item:hover { transform: translate(-3px,-3px); box-shadow: 6px 6px 0 var(-
 .pj-main { display: flex; flex-direction: column; gap: .15rem; min-width: 0; }
 .pj-t { font-weight: 600; color: var(--color-text-dark); }
 .pj-d { font-size: .875rem; color: #666; }
-.pj-tags { display: none; font-size: .75rem; color: #7a7a7a; white-space: nowrap; }
+.pj-tags { display: none; font-size: .75rem; color: #7a7a7a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pj-go { font-family: var(--px-font); font-size: .5rem; color: #999; white-space: nowrap; }
 @media (min-width: 768px) { .pj-row { grid-template-columns: 3rem 1fr 11rem 5.5rem; } .pj-tags { display: block; } }
 .cert-row { grid-template-columns: 1fr auto; }
@@ -1029,4 +1029,15 @@ a.cert-item:hover { transform: translate(-3px,-3px); box-shadow: 6px 6px 0 var(-
 
 .exp-chip { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--color-primary); border-radius: 999px; font-size: .75rem; white-space: nowrap; }
 .pj-d b { font-family: var(--px-font); font-size: .5rem; color: var(--color-primary); margin-right: .25rem; }
-.pj-d .kw { color: var(--color-text-dark); font-weight: 600; background: linear-gradient(transparent 60%, rgba(234,179,8,.35) 60%); }
+.pj-detail .kw { color: var(--color-text-dark); font-weight: 600; }
+
+/* expandable work projects */
+.pj-item > summary { list-style: none; cursor: pointer; }
+.pj-item > summary::-webkit-details-marker { display: none; }
+.pj-item[open] > summary .pj-go { color: var(--color-primary); }
+.pj-detail { display: flex; gap: 1rem; align-items: flex-start; padding: .25rem .5rem 1.25rem 3.5rem; font-size: .875rem; color: #555; line-height: 1.6; }
+.pj-detail p { margin: 0 0 .5rem; }
+.pj-logo { width: 48px; height: 48px; flex: none; border-radius: 12px; object-fit: contain; background: #fff; border: 1px solid rgba(0,0,0,.08); }
+.pj-logo--text { display: grid; place-items: center; font-family: var(--px-font); font-size: .6rem; color: var(--color-primary); }
+.pj-link { font-family: var(--px-font); font-size: .5rem; color: var(--color-primary); }
+@media (max-width: 767px) { .pj-detail { padding-left: .5rem; } }
