@@ -1028,3 +1028,5 @@ a.cert-item:hover { transform: translate(-3px,-3px); box-shadow: 6px 6px 0 var(-
 .hats b { color: var(--color-primary); }
 
 .exp-chip { display: inline-block; padding: .1rem .5rem; border: 1px solid var(--color-primary); border-radius: 999px; font-size: .75rem; white-space: nowrap; }
+.pj-d b { font-family: var(--px-font); font-size: .5rem; color: var(--color-primary); margin-right: .25rem; }
+.pj-d .kw { color: var(--color-text-dark); font-weight: 600; background: linear-gradient(transparent 60%, rgba(234,179,8,.35) 60%); }
