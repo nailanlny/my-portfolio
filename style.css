@@ -1112,11 +1112,14 @@ a.cert-item:hover { transform: translate(-3px,-3px); box-shadow: 6px 6px 0 var(-
 .music .music-more { flex: 0 0 50%; border-left: 2px solid var(--color-primary); }
 .music[data-state="off"] .music-more, .music-stop { display: none; }
 @media (max-width: 640px) {
-  /* phones: one icon, tap to play, tap to stop */
+  /* phones: one icon; tapping it opens a small player, tapping again stops */
   .music, .music[data-state="off"] { width: 48px; right: .75rem; bottom: .75rem; box-shadow: 3px 3px 0 var(--px-shadow); }
   .music button { min-height: 44px; }
   .music .music-more, .music-btn span, .music:not([data-state="off"]) .music-note { display: none; }
   .music:not([data-state="off"]) .music-stop { display: block; }
-  .music[data-state="full"] .music-drawer { grid-template-rows: 0fr; }
+  .music[data-state="full"] { width: 244px; }
+  .music-frame { width: 240px; height: 200px; }
+  .music-credit { width: 240px; }
+  .music[data-state="full"] .music-btn span { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { .g-img, .hero-cv, .music, .music-drawer { transition: none; } }

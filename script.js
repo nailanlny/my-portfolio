@@ -314,6 +314,8 @@ if (music) {
     musicMore.textContent = state === 'full' ? 'Minimize' : 'Details';
   };
   music.querySelector('.music-drawer').inert = true;
-  musicBtn.addEventListener('click', () => setMusic(music.dataset.state === 'off' ? 'mini' : 'off'));
+  // Phone browsers block autoplay with sound inside embeds, so show the player there: it can be tapped directly
+  const phone = window.matchMedia('(max-width: 640px)');
+  musicBtn.addEventListener('click', () => setMusic(music.dataset.state !== 'off' ? 'off' : phone.matches ? 'full' : 'mini'));
   musicMore.addEventListener('click', () => setMusic(music.dataset.state === 'full' ? 'mini' : 'full'));
 }
