@@ -124,7 +124,7 @@ const revealObserver = new IntersectionObserver((entries, observer) => {
   });
 }, {
   root: null,
-  threshold: 0.1,
+  threshold: 0.01,
   rootMargin: "0px"
 });
 
@@ -183,3 +183,137 @@ document.querySelectorAll('.reveal').forEach(sec => {
     el.style.setProperty('--i', i);
   });
 });
+
+// Project gallery: filter, search, show all, and a detail dialog
+const gItems = [...document.querySelectorAll('.g-item')];
+const projectDialog = document.getElementById('project-dialog');
+if (gItems.length && projectDialog) {
+  const LIMIT = 6;
+  const chips = [...document.querySelectorAll('.g-chip')];
+  const search = document.getElementById('g-search');
+  const count = document.getElementById('g-count');
+  const toggle = document.getElementById('g-toggle');
+  const empty = document.querySelector('.g-empty');
+  let filter = 'all';
+  let expanded = false;
+  let matches = gItems;
+
+  const render = () => {
+    const words = search.value.toLowerCase().split(/\s+/).filter(Boolean);
+    matches = gItems.filter(item =>
+      (filter === 'all' || item.dataset.cat.split(' ').includes(filter)) &&
+      words.every(w => (item.textContent + ' ' + item.dataset.cat).toLowerCase().includes(w)));
+    const browsing = filter === 'all' && !words.length;
+    const shown = browsing && !expanded ? matches.slice(0, LIMIT) : matches;
+    gItems.forEach(item => { item.hidden = !shown.includes(item); });
+    count.textContent = `${shown.length} of ${gItems.length} projects`;
+    toggle.hidden = !browsing;
+    toggle.textContent = expanded ? 'Show fewer −' : 'Show all projects +';
+    empty.hidden = matches.length > 0;
+  };
+
+  chips.forEach(chip => chip.addEventListener('click', () => {
+    filter = chip.dataset.filter;
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
+    render();
+  }));
+  search.addEventListener('input', render);
+  toggle.addEventListener('click', () => { expanded = !expanded; render(); });
+  render();
+
+  const dialogImg = projectDialog.querySelector('.g-dialog-img');
+  let current = 0;
+  const showProject = (index) => {
+    current = (index + matches.length) % matches.length;
+    const item = matches[current];
+    const img = item.querySelector('.g-img');
+    const shots = [{ src: img.getAttribute('src'), alt: img.alt }];
+    if (item.dataset.shots) {
+      item.dataset.shots.split(';').forEach(s => { const [src, alt] = s.split('|'); shots.push({ src, alt }); });
+    }
+    const thumbs = projectDialog.querySelector('.g-thumbs');
+    const pick = (n) => {
+      dialogImg.src = shots[n].src;
+      dialogImg.alt = shots[n].alt;
+      [...thumbs.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === n)));
+    };
+    thumbs.hidden = shots.length < 2;
+    thumbs.replaceChildren(...(shots.length < 2 ? [] : shots.map((shot, n) => {
+      const b = document.createElement('button');
+      const t = document.createElement('img');
+      b.type = 'button';
+      b.setAttribute('aria-label', shot.alt);
+      t.src = shot.src;
+      t.alt = '';
+      b.append(t);
+      b.addEventListener('click', () => pick(n));
+      return b;
+    })));
+    pick(0);
+    projectDialog.querySelector('#g-dialog-title').textContent = item.querySelector('.g-t').textContent;
+    projectDialog.querySelector('.g-tags').innerHTML = item.querySelector('.g-tags').innerHTML;
+    const more = projectDialog.querySelector('.g-dialog-more');
+    more.innerHTML = item.querySelector('.g-more').innerHTML;
+    const links = item.querySelector('.g-links').cloneNode(true);
+    links.querySelector('.g-open').remove();
+    if (links.children.length) more.append(links);
+    projectDialog.scrollTop = 0;
+  };
+
+  gItems.forEach(item => item.querySelectorAll('.g-card, .g-open').forEach(btn => btn.addEventListener('click', () => {
+    showProject(matches.indexOf(item));
+    projectDialog.showModal();
+  })));
+  projectDialog.querySelector('.g-close').addEventListener('click', () => projectDialog.close());
+  projectDialog.querySelector('.g-prev').addEventListener('click', () => showProject(current - 1));
+  projectDialog.querySelector('.g-next').addEventListener('click', () => showProject(current + 1));
+  projectDialog.addEventListener('click', (e) => { if (e.target === projectDialog) projectDialog.close(); });
+  projectDialog.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') showProject(current - 1);
+    if (e.key === 'ArrowRight') showProject(current + 1);
+  });
+}
+
+// CV preview: opens the page image first, the PDF downloads only on request
+const cvDialog = document.getElementById('cv-dialog');
+if (cvDialog) {
+  document.querySelectorAll('[data-cv-preview]').forEach(link => link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const img = cvDialog.querySelector('img');
+    if (!img.src) img.src = img.dataset.src;
+    cvDialog.showModal();
+    cvDialog.scrollTop = 0;
+  }));
+  cvDialog.querySelector('.g-close').addEventListener('click', () => cvDialog.close());
+  cvDialog.addEventListener('click', (e) => { if (e.target === cvDialog) cvDialog.close(); });
+}
+
+// Music: one click plays the official YouTube video in a small bar; Details enlarges it
+const music = document.getElementById('music');
+if (music) {
+  const MUSIC_ID = 'XUGvHFKbnJ4';
+  const musicBtn = document.getElementById('music-btn');
+  const musicMore = document.getElementById('music-more');
+  const setMusic = (state) => {
+    const frame = music.querySelector('.music-frame');
+    if (state === 'off') {
+      frame.replaceChildren();
+    } else if (!frame.firstChild) {
+      const iframe = document.createElement('iframe');
+      iframe.title = 'Mai Kuraki music video on YouTube';
+      iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.src = `https://www.youtube-nocookie.com/embed/${MUSIC_ID}?autoplay=1&loop=1&playlist=${MUSIC_ID}&playsinline=1`;
+      frame.append(iframe);
+    }
+    music.dataset.state = state;
+    music.querySelector('.music-drawer').inert = state !== 'full';
+    musicBtn.setAttribute('aria-label', state === 'off' ? 'Play music' : 'Stop music');
+    musicBtn.querySelector('span').textContent = state === 'off' ? 'Music' : 'Stop';
+    musicMore.setAttribute('aria-expanded', String(state === 'full'));
+    musicMore.textContent = state === 'full' ? 'Minimize' : 'Details';
+  };
+  music.querySelector('.music-drawer').inert = true;
+  musicBtn.addEventListener('click', () => setMusic(music.dataset.state === 'off' ? 'mini' : 'off'));
+  musicMore.addEventListener('click', () => setMusic(music.dataset.state === 'full' ? 'mini' : 'full'));
+}
